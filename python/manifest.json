@@ -1,0 +1,44 @@
+{
+  "format": "jac-classifier-package/1",
+  "package": "python",
+  "target": "python",
+  "source_version": 1,
+  "binding": "c67a66cf118e002ce8c67e632482e7ea38e2b03b91cde2deb7424e1bac7d9109",
+  "files": [
+    {
+      "name": "LICENSE.txt",
+      "bytes": 1074,
+      "sha256": "6f20159ce5da97b3b8a30333e7dbe4df7a8aa2d0d3cf29be96c34f0019fed732"
+    },
+    {
+      "name": "README.md",
+      "bytes": 2119,
+      "sha256": "6cb3e582f5fa580fd11e9379f715c23bfcd85d4225303852ffda1ffc7019108b"
+    },
+    {
+      "name": "check.py",
+      "bytes": 1711,
+      "sha256": "444b41f1fdafd944227bbc71380da60891279ae3eeeac4bb2f4a7c6a82aa4294"
+    },
+    {
+      "name": "checks.json",
+      "bytes": 3757,
+      "sha256": "bc652b24b1c264257ddd563a97a02a21298ddfcb2703aa03f2cd9898a669ee8b"
+    },
+    {
+      "name": "demo.py",
+      "bytes": 658,
+      "sha256": "3a62542753ffc3b8caefe51e3f24d728561a0c1802ef4bd7d6bd68ed4e84affa"
+    },
+    {
+      "name": "jac.py",
+      "bytes": 19439,
+      "sha256": "487381c18d579d77cdf10b21a73634e77311442f3404f82cb8f8fc127338039a"
+    },
+    {
+      "name": "model.json",
+      "bytes": 14884,
+      "sha256": "d5df1ec62d5f9591d4684f27ea600c54afc0ce3eaeaa0ea498ada0ab769c74b3"
+    }
+  ]
+}

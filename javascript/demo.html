@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Try your classifier · JAC</title>
+<style>
+:root{color-scheme:light dark;--page:#f3f7fa;--paper:#fff;--ink:#172634;--sub:#446272;--line:#bdcdd5;--accent:#056b5f;--mark:#c14b23}
+@media(prefers-color-scheme:dark){:root{--page:#101b23;--paper:#182932;--ink:#f0f6f8;--sub:#afc8d6;--line:#45606d;--accent:#62ddca;--mark:#ffb396}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{margin:auto;width:min(58rem,100%);padding:clamp(1rem,4vw,3rem)}
+header{border-bottom:1px solid var(--line);padding-bottom:1rem;margin-bottom:1.4rem}
+small{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:-.04em;margin:.25rem 0}
+p{margin:.4rem 0;color:var(--sub)}label,summary{font-weight:650}details{margin-bottom:1rem}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}
+form,article{background:var(--paper);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem;min-width:0}
+button,textarea,input{font:inherit;max-width:100%}textarea,input{display:block;width:100%;margin:.4rem 0 1rem}
+textarea{padding:.6rem;border:1px solid var(--line);background:var(--page);color:inherit;border-radius:.45rem;resize:vertical}
+button{background:var(--accent);color:var(--paper);font-weight:650;border:none;border-radius:.45rem;padding:.7rem 1.2rem}
+button:disabled{opacity:.6}button:enabled,summary{cursor:pointer}:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+pre{white-space:pre-wrap;word-break:break-word;font:14px/1.6 ui-monospace,monospace}
+#status{overflow-wrap:anywhere}#status.warn{color:var(--mark)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>JAC · Portable classifier</small>
+<h1>Try your classifier</h1>
+<p>Your message stays in this browser. Actions are displayed only.</p>
+<p><strong>Before sharing a model</strong>, remove private details from your teaching examples and export again. Someone with the file may be able to recover words and phrases, including names and numbers.</p>
+</header>
+<section>
+<form>
+<label for="model">Model file</label>
+<input type="file" accept=".json,application/json" id="model" required>
+<label for="text">Message</label>
+<textarea id="text" rows="5" required placeholder="Type a message to classify"></textarea>
+<details><summary>Context (optional)</summary>
+<p>Use a JSON object with text or number values.</p>
+<label for="context">Named facts</label>
+<textarea id="context" rows="2" spellcheck="false">{}</textarea></details>
+<button disabled>Classify</button>
+</form>
+<article>
+<small>Result</small>
+<p id="status" role="status">Open this page from a local static server to load the module.</p>
+<pre id="result"></pre>
+<details><summary>Reading the result</summary>
+<p>A review flag asks for a second look. It does not change the answer or action. The opposite_request flag uses English wording cues. It can miss requests or flag a phrase like “don’t forget” even if the answer is correct.</p>
+<p>Capitalization and accent forms can matter. For example, Ł and ł remain different, as do composed and decomposed accents. Keep spelling and text encoding consistent with your teaching examples.</p>
+</details>
+</article>
+</section>
+</main>
+<script type="module">
+import { Classifier } from "./jac.mjs";
+const file = document.querySelector("#model");
+const button = document.querySelector("button");
+const status = document.querySelector("#status");
+const result = document.querySelector("#result");
+let classifier, sequence = 0;
+function show(message, warn = false) {
+  status.textContent = message;
+  status.className = warn ? "warn" : "";
+  result.textContent = "";
+}
+show("Choose model.json to get started.");
+file.addEventListener("change", async () => {
+  const current = ++sequence;
+  const source = file.files[0];
+  button.disabled = true;
+  classifier = null;
+  if (!source) return show("Choose a model file.");
+  show("Checking the model…");
+  try {
+    if (source.size > 32 * 1024 * 1024) throw new Error();
+    const data = await source.arrayBuffer();
+    if (sequence !== current) return;
+    classifier = Classifier.parse(new TextDecoder("utf-8", {fatal:true}).decode(data));
+    button.disabled = false;
+    show("Ready to classify.");
+  } catch {
+    if (sequence === current) show("Use a valid JAC classifier v1 JSON file up to 32 MiB.", true);
+  }
+});
+document.querySelector("form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (!classifier) return;
+  try {
+    const text = document.querySelector("#text").value;
+    const context = JSON.parse(document.querySelector("#context").value || "{}");
+    const output = classifier.run(text, context);
+    show(output.review ? "Review suggested. Scores are not probabilities." : "Decision complete.", output.review);
+    result.textContent = JSON.stringify(output, null, 2);
+  } catch {
+    show("Check the message and context. Use nonblank text and valid named facts.", true);
+  }
+});
+</script>
+</body>
+</html>

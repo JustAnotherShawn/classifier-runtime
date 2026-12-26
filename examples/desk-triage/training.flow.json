@@ -1,0 +1,204 @@
+{
+  "schema": "jac.flow/v1",
+  "name": "DeskTriage",
+  "version": 1,
+  "mode": "live",
+  "stages": [
+    {
+      "id": "intake",
+      "questions": [
+        {
+          "id": "topic",
+          "kind": "choice",
+          "question": "Which support team could help with this issue?",
+          "options": [
+            "equipment",
+            "connectivity",
+            "printing"
+          ],
+          "teaching": [
+            {
+              "label": "equipment",
+              "examples": [
+                "The external monitor keeps flickering",
+                "My laptop screen is black",
+                "The USB keyboard has a stuck key",
+                "Replace the broken mouse",
+                "The charging dock has a loose socket",
+                "My desk monitor will not turn on",
+                "The mouse button sticks when clicked",
+                "The laptop battery drains quickly",
+                "A key fell off the keyboard",
+                "The screen on my laptop is cracked",
+                "The docking station stopped working",
+                "The display flashes every few seconds",
+                "The headset cable is broken",
+                "My keyboard keeps typing twice",
+                "The monitor power button is broken"
+              ]
+            },
+            {
+              "label": "connectivity",
+              "examples": [
+                "The office Wi-Fi keeps dropping",
+                "My laptop cannot join the wireless network",
+                "The network connection drops every few minutes",
+                "There is no internet on this floor",
+                "The Ethernet socket has no signal",
+                "My computer lost its network connection",
+                "Help me connect to Wi-Fi",
+                "The office network is down",
+                "Wireless signal is weak in the meeting room",
+                "The internet connection is very slow",
+                "I keep losing the Wi-Fi connection",
+                "The wired network port stopped working",
+                "The wireless connection keeps disconnecting",
+                "The office Wi-Fi is offline",
+                "Network access is unavailable at my desk"
+              ]
+            },
+            {
+              "label": "printing",
+              "examples": [
+                "The printer is out of paper",
+                "My document is stuck in the print queue",
+                "Clear the paper jam in the printer",
+                "The copier is low on toner",
+                "The printer keeps printing blank pages",
+                "The printer is offline",
+                "My print job never came out",
+                "The copy machine leaves black marks",
+                "The print queue is paused",
+                "The printer paper tray is empty",
+                "The copier keeps jamming",
+                "The printer is running out of ink",
+                "Help with a stuck print job",
+                "The printout has stripes across the page",
+                "Restart the printer"
+              ]
+            }
+          ],
+          "decline": [
+            "Where is the staff kitchen",
+            "I need a parking permit",
+            "What is the menu for lunch",
+            "How many vacation days are left",
+            "Can I reserve a meeting room",
+            "Where can I collect a visitor badge",
+            "Please repair the office chair",
+            "The air conditioning is too cold",
+            "When does the cafe open",
+            "I would like to order more notebooks"
+          ],
+          "taught_contract": "jac-taught/2",
+          "tune": "standard"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "outside",
+      "when": {
+        "op": "outcome",
+        "question": "topic",
+        "is": "refuse"
+      },
+      "action": "outside_scope"
+    },
+    {
+      "id": "mixed",
+      "when": {
+        "op": "outcome",
+        "question": "topic",
+        "is": "clarify"
+      },
+      "action": "ask_for_details"
+    },
+    {
+      "id": "shared_network",
+      "when": {
+        "op": "all",
+        "conditions": [
+          {
+            "op": "value_eq",
+            "question": "topic",
+            "value": "connectivity"
+          },
+          {
+            "op": "context_eq",
+            "key": "impact",
+            "value": "shared"
+          }
+        ]
+      },
+      "action": "suggest_outage_review"
+    },
+    {
+      "id": "is_equipment",
+      "when": {
+        "op": "value_eq",
+        "question": "topic",
+        "value": "equipment"
+      },
+      "action": "suggest_equipment"
+    },
+    {
+      "id": "is_connectivity",
+      "when": {
+        "op": "value_eq",
+        "question": "topic",
+        "value": "connectivity"
+      },
+      "action": "suggest_connectivity"
+    },
+    {
+      "id": "is_printing",
+      "when": {
+        "op": "value_eq",
+        "question": "topic",
+        "value": "printing"
+      },
+      "action": "suggest_printing"
+    }
+  ],
+  "actions": [
+    {
+      "name": "outside_scope",
+      "payload": {
+        "display": "Outside IT support"
+      }
+    },
+    {
+      "name": "ask_for_details",
+      "payload": {
+        "display": "Ask which device or service needs help"
+      }
+    },
+    {
+      "name": "suggest_outage_review",
+      "payload": {
+        "display": "Network team · possible shared outage"
+      }
+    },
+    {
+      "name": "suggest_equipment",
+      "payload": {
+        "display": "Equipment team"
+      }
+    },
+    {
+      "name": "suggest_connectivity",
+      "payload": {
+        "display": "Network team"
+      }
+    },
+    {
+      "name": "suggest_printing",
+      "payload": {
+        "display": "Print support"
+      }
+    }
+  ],
+  "default_action": "ask_for_details"
+}

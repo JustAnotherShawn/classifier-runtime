@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="matrix-title matrix-desc" lang="en">
+  <title id="matrix-title">Four ways to read a portable answer</title>
+  <desc id="matrix-desc">A flagged wrong answer is a mistake caught. A flagged correct answer adds a review. An unflagged wrong answer is a missed mistake. An unflagged correct answer matched the answer key without a flag. Only comparable named answers enter this matrix.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #f2f8fa }
+    .axis { font-weight: 700; font-size: 22px }
+    .title { font-weight: 700; font-size: 30px }
+    .result { font-weight: 700; font-size: 23px }
+    .detail { fill: #cde1e8; font-size: 19px }
+  </style>
+  <rect x="1" y="1" width="958" height="468" rx="22" fill="#112c39" stroke="#476575" stroke-width="2"/>
+  <text x="39" y="53" class="title">Which mistakes did the flags catch?</text>
+  <text x="40" y="88" class="detail">Count named answers only, for tests that reached the question on both sides.</text>
+  <path d="M38 112h884" stroke="#41606f" stroke-width="2"/>
+  <g transform="translate(247 133)">
+    <circle cx="14" cy="14" r="14" fill="#ffbcac"/>
+    <path d="m9 9 10 10m0-10L9 19" stroke="#5d211a" stroke-width="3" stroke-linecap="round"/>
+    <text x="41" y="22" class="axis">Wrong answer</text>
+  </g>
+  <g transform="translate(606 133)">
+    <circle cx="14" cy="14" r="14" fill="#95e5cf"/>
+    <path d="m7 14 5 5 9-11" fill="none" stroke="#154536" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="41" y="22" class="axis">Correct answer</text>
+  </g>
+  <g transform="translate(37 214)" stroke="#ffd486" stroke-linejoin="round">
+    <path d="M3 3v43" stroke-width="4" stroke-linecap="round"/>
+    <path d="M4 5C15-4 23 12 36 4v22C23 35 15 19 4 27Z" fill="#ffd486" stroke-width="2"/>
+  </g>
+  <text x="90" y="245" class="axis">Flagged</text>
+  <g transform="translate(37 348)" fill="none" stroke="#abc5d0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="4" width="38" height="30" rx="5"/>
+    <path d="m3 7 18 13L39 7"/>
+  </g>
+  <text x="90" y="376" class="axis">No flag</text>
+  <g transform="translate(224 179)">
+    <rect width="341" height="117" rx="15" fill="#253f4d" stroke="#6e8994"/>
+    <path d="M21 26v64" stroke="#ffd486" stroke-width="5" stroke-linecap="round"/>
+    <text x="42" y="43" class="result">Mistake caught</text>
+    <text x="42" y="76" class="detail">A person gets a chance</text>
+    <text x="42" y="99" class="detail">to correct it.</text>
+  </g>
+  <g transform="translate(583 179)">
+    <rect width="341" height="117" rx="15" fill="#253f4d" stroke="#6e8994"/>
+    <path d="M21 26v64" stroke="#ffd486" stroke-width="5" stroke-linecap="round"/>
+    <text x="42" y="43" class="result">Correct answer flagged</text>
+    <text x="42" y="76" class="detail">A second look takes time,</text>
+    <text x="42" y="99" class="detail">even when the label is right.</text>
+  </g>
+  <g transform="translate(224 313)">
+    <rect width="341" height="117" rx="15" fill="#482f35" stroke="#e39a93" stroke-width="2"/>
+    <path d="M21 26v64" stroke="#ffbcac" stroke-width="5" stroke-linecap="round"/>
+    <text x="42" y="43" class="result" style="fill:#ffc7b9">Mistake missed</text>
+    <text x="42" y="76" class="detail" style="fill:#ffe7e4">The wrong label passed</text>
+    <text x="42" y="99" class="detail" style="fill:#ffe7e4">without a warning.</text>
+  </g>
+  <g transform="translate(583 313)">
+    <rect width="341" height="117" rx="15" fill="#143f41" stroke="#75bdad"/>
+    <path d="M21 26v64" stroke="#95e5cf" stroke-width="5" stroke-linecap="round"/>
+    <text x="42" y="43" class="result" style="fill:#a7f3dd">Correct without a flag</text>
+    <text x="42" y="76" class="detail">The label matched the</text>
+    <text x="42" y="99" class="detail">answer key on this test.</text>
+  </g>
+</svg>

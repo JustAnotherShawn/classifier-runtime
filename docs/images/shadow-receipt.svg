@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="492" viewBox="0 0 960 492" role="img" aria-labelledby="receipt-title receipt-desc" lang="en">
+  <title id="receipt-title">A flagged accounts answer from the included demo</title>
+  <desc id="receipt-desc">For “Please do not send another invoice.” the included model selects accounts, sets review to true with the reason opposite_request, and reports accounting as the intended action. In Shadow mode the returned action is shadow_noop.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #162f3b }
+    .eyebrow { font-size: 16px; font-weight: 700; letter-spacing: 2px; fill: #425e6b }
+    .label { font-size: 21px; font-weight: 700 }
+    .body { font-size: 19px; fill: #3a5765 }
+    .code { font: 19px 'Courier New', monospace; fill: #324d58 }
+    .value { font: bold 22px 'Courier New', monospace; fill: #124b61 }
+  </style>
+  <rect x="1" y="1" width="958" height="490" rx="22" fill="#f4f7f8" stroke="#b4cad2" stroke-width="2"/>
+  <text x="40" y="46" class="eyebrow">REPOSITORY DEMO   /   SELECTED RESULT FIELDS</text>
+  <text x="40" y="98" font-size="32" font-weight="700">“Please <tspan style="fill:#88400c" text-decoration="underline">do not</tspan> send another <tspan style="fill:#156352" text-decoration="underline">invoice</tspan>.”</text>
+  <rect x="38" y="146" width="468" height="311" rx="14" fill="#fff" stroke="#bdcfd6" stroke-width="2"/>
+  <path d="M39 231h466M39 344h466" stroke="#d4e1e6" stroke-width="2"/>
+  <text x="63" y="195" class="code">choice</text>
+  <text x="272" y="195" class="value">accounts</text>
+  <text x="63" y="274" class="code">review</text>
+  <text x="272" y="274" class="value" style="fill:#8a430e">true</text>
+  <text x="63" y="312" class="code">receipt.reasons</text>
+  <text x="272" y="312" class="value" style="fill:#8a430e">opposite_request</text>
+  <text x="63" y="388" class="code">intended_action</text>
+  <text x="272" y="388" class="value">accounting</text>
+  <text x="63" y="426" class="code">action</text>
+  <text x="272" y="426" class="value">shadow_noop</text>
+  <path d="M507 188h38M507 288h38M507 402h38" stroke="#728f9b" stroke-width="3"/>
+  <circle cx="545" cy="188" r="6" fill="#217767"/>
+  <circle cx="545" cy="288" r="6" fill="#ac590e"/>
+  <circle cx="545" cy="402" r="6" fill="#315c92"/>
+  <text x="565" y="175" class="label" style="fill:#156352">Topic</text>
+  <text x="565" y="206" class="body">The message concerns an invoice.</text>
+  <text x="565" y="260" class="label" style="fill:#88400c">Reason to pause</text>
+  <text x="565" y="291" class="body">“Do not” may reverse the request.</text>
+  <text x="565" y="316" class="body">The selected team stays the same.</text>
+  <text x="565" y="375" class="label" style="fill:#315684">Shadow result</text>
+  <text x="565" y="406" class="body">The rule points to accounting.</text>
+  <text x="565" y="431" class="body">The runtime sends nothing.</text>
+</svg>

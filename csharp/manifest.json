@@ -1,0 +1,49 @@
+{
+  "format": "jac-classifier-package/1",
+  "package": "csharp",
+  "target": "csharp",
+  "source_version": 1,
+  "binding": "7b3a0bb9d81865f619004b00b4f37ec5a714a585d88c8dcc25807a66192b6f96",
+  "files": [
+    {
+      "name": "Checks.cs",
+      "bytes": 2609,
+      "sha256": "136300995c187f01a2194fd3bce77484eaf95a0ad40cacd348de0e5dedf05f32"
+    },
+    {
+      "name": "Example.csproj",
+      "bytes": 228,
+      "sha256": "0113c8c482aae8bc914e1dfbf269a1c8645ff116e530eb2e278a2b33c2c5d98f"
+    },
+    {
+      "name": "Jac.cs",
+      "bytes": 28293,
+      "sha256": "8992f50617ccc783bbd33f508c2634ab51aded7c47b8cf7accc629dfae7073e3"
+    },
+    {
+      "name": "LICENSE.txt",
+      "bytes": 1074,
+      "sha256": "6f20159ce5da97b3b8a30333e7dbe4df7a8aa2d0d3cf29be96c34f0019fed732"
+    },
+    {
+      "name": "Program.cs",
+      "bytes": 875,
+      "sha256": "b8c9fb55eab7ff3385cf0e704825a5c76c76d02f9dff0162d51ce798bbc90b66"
+    },
+    {
+      "name": "README.md",
+      "bytes": 2139,
+      "sha256": "d8883c4ed97838f4689b897a47966f464207cbea7882bf8f625540e317f67abf"
+    },
+    {
+      "name": "checks.json",
+      "bytes": 3757,
+      "sha256": "bc652b24b1c264257ddd563a97a02a21298ddfcb2703aa03f2cd9898a669ee8b"
+    },
+    {
+      "name": "model.json",
+      "bytes": 14884,
+      "sha256": "d5df1ec62d5f9591d4684f27ea600c54afc0ce3eaeaa0ea498ada0ab769c74b3"
+    }
+  ]
+}

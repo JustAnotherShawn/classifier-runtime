@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="514" viewBox="0 0 960 514" role="img" aria-labelledby="inbox-title inbox-desc" lang="en">
+  <title id="inbox-title">One inbox, two teams and a fallback</title>
+  <desc id="inbox-desc">The team question routes a billing answer to to_billing and a delivery answer to to_delivery. If the classifier refuses or asks for clarification, neither rule matches and the default is manual_review. In Shadow mode these are intended actions only.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #152e3a }
+    .key { font: 700 16px Arial, Helvetica, sans-serif; letter-spacing: 2px; fill: #416271 }
+    .heading { font-size: 31px; font-weight: 700 }
+    .branch { font-size: 25px; font-weight: 700 }
+    .step { font-size: 19px; fill: #405f6c }
+    .code { font: bold 22px 'Courier New', monospace }
+    .wire { fill: none; stroke: #567584; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round }
+  </style>
+  <rect x="1" y="1" width="958" height="512" rx="22" fill="#f3f7f8" stroke="#b4cad2" stroke-width="2"/>
+  <g transform="translate(52 43)" stroke="#113b48" stroke-width="3" stroke-linejoin="round">
+    <path d="M2 25 36 1l34 24v41H2Z" fill="#72d5bf"/>
+    <path d="M12 35V11h48v24L36 52Z" fill="#fff"/>
+    <path d="M23 22h25M23 31h16" fill="none" stroke-linecap="round"/>
+    <path d="M2 25 36 49l34-24v41H2Z" fill="#8bdfcd"/>
+    <path d="m2 66 26-22m42 22L44 44" fill="none"/>
+  </g>
+  <text x="150" y="58" class="key">PRACTICE FLOW   /   INBOX</text>
+  <text x="150" y="101" class="heading">Which team should handle this request?</text>
+  <path class="wire" d="M480 124v52m0-31H192q-16 0-16 16v15m304-31h288q16 0 16 16v15"/>
+  <circle cx="480" cy="145" r="6" fill="#567584"/>
+  <path d="m167 170 9 13 9-13zm304 0 9 13 9-13zm304 0 9 13 9-13z" fill="#567584"/>
+
+  <g transform="translate(35 194)">
+    <rect width="282" height="228" rx="18" fill="#fff" stroke="#97cbbf" stroke-width="2"/>
+    <path d="M0 19Q0 0 19 0h244q19 0 19 19v66H0Z" fill="#d9f5ec"/>
+    <g transform="translate(24 16)" stroke="#136356" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M4 2h40v52l-7-5-7 5-6-5-6 5-7-5-7 5Z" fill="#fff"/>
+      <path d="M13 13h22M13 22h22M13 31h9M28 37h7" fill="none"/>
+    </g>
+    <text x="86" y="51" class="branch">Billing</text>
+    <text x="141" y="119" class="step" text-anchor="middle">Choice</text>
+    <text x="141" y="148" class="code" text-anchor="middle">billing</text>
+    <rect x="16" y="166" width="250" height="46" rx="10" fill="#e7f8f2"/>
+    <text x="141" y="196" class="code" text-anchor="middle" style="fill:#135e51">to_billing</text>
+  </g>
+  <g transform="translate(339 194)">
+    <rect width="282" height="228" rx="18" fill="#fff" stroke="#aebfe0" stroke-width="2"/>
+    <path d="M0 19Q0 0 19 0h244q19 0 19 19v66H0Z" fill="#e1ebff"/>
+    <g transform="translate(22 13)" stroke="#2c5187" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M3 15 29 2l26 13v30L29 58 3 45Z" fill="#fff"/>
+      <path d="m3 15 26 13 26-13v30L29 58 3 45Z" fill="#bed5ff"/>
+      <path d="M29 28v30M16 9l26 13v11M10 37l9 5" fill="none"/>
+    </g>
+    <text x="92" y="51" class="branch">Delivery</text>
+    <text x="141" y="119" class="step" text-anchor="middle">Choice</text>
+    <text x="141" y="148" class="code" text-anchor="middle">delivery</text>
+    <rect x="16" y="166" width="250" height="46" rx="10" fill="#edf2ff"/>
+    <text x="141" y="196" class="code" text-anchor="middle" style="fill:#254e8f">to_delivery</text>
+  </g>
+  <g transform="translate(643 194)">
+    <rect width="282" height="228" rx="18" fill="#fff" stroke="#dcc29c" stroke-width="2"/>
+    <path d="M0 19Q0 0 19 0h244q19 0 19 19v66H0Z" fill="#ffeccf"/>
+    <g transform="translate(25 15)" stroke="#80420d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="22" cy="17" r="12" fill="#fff"/>
+      <path d="M2 51c0-11 8-17 20-17s20 6 20 17Z" fill="#ffc575"/>
+      <path d="M41 3h10a9 9 0 0 1 9 9v5a9 9 0 0 1-9 9h-5l-7 6v-6" fill="#fff"/>
+      <path d="M44 14h8" fill="none"/>
+    </g>
+    <text x="100" y="51" class="branch">Fallback</text>
+    <text x="141" y="119" class="step" text-anchor="middle">No matching rule</text>
+    <text x="141" y="148" class="code" text-anchor="middle">refuse / clarify</text>
+    <rect x="16" y="166" width="250" height="46" rx="10" fill="#fff3e2"/>
+    <text x="141" y="196" class="code" text-anchor="middle" style="fill:#79400d">manual_review</text>
+  </g>
+  <circle cx="66" cy="467" r="12" fill="#174253"/>
+  <path d="M66 455a12 12 0 0 1 0 24Z" fill="#9fc4cd"/>
+  <text x="94" y="474" font-size="20"><tspan font-weight="700">Shadow mode</tspan><tspan dx="16">Each route is an intended action. Nothing is sent or moved.</tspan></text>
+</svg>

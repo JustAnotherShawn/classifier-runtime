@@ -1,0 +1,167 @@
+[
+  {
+    "text": "Sample message for a local check.",
+    "context": {},
+    "expected": {
+      "action": "shadow_noop",
+      "payload": {},
+      "intended_action": "queue",
+      "intended_payload": {},
+      "mode": "shadow",
+      "answers": [
+        {
+          "stage": "start",
+          "question": "team",
+          "answer": {
+            "kind": "choice",
+            "outcome": "refuse",
+            "choice": null,
+            "value": null,
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "trained_none",
+              "score": 0.2071885,
+              "margin": 0.1339345,
+              "coverage": 0.0933333,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "start",
+          "question": "team",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "rule_matched": null,
+      "flow_version": 1,
+      "stages": [
+        {
+          "stage": "start",
+          "status": "completed"
+        },
+        {
+          "stage": "next",
+          "status": "skipped"
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "An unrelated example, 42.",
+    "context": {},
+    "expected": {
+      "action": "shadow_noop",
+      "payload": {},
+      "intended_action": "queue",
+      "intended_payload": {},
+      "mode": "shadow",
+      "answers": [
+        {
+          "stage": "start",
+          "question": "team",
+          "answer": {
+            "kind": "choice",
+            "outcome": "refuse",
+            "choice": null,
+            "value": null,
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "weak_match",
+              "score": 0.08332,
+              "margin": 0.08332,
+              "coverage": 0.0181818,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "start",
+          "question": "team",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "rule_matched": null,
+      "flow_version": 1,
+      "stages": [
+        {
+          "stage": "start",
+          "status": "completed"
+        },
+        {
+          "stage": "next",
+          "status": "skipped"
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "?!",
+    "context": {},
+    "expected": {
+      "action": "shadow_noop",
+      "payload": {},
+      "intended_action": "queue",
+      "intended_payload": {},
+      "mode": "shadow",
+      "answers": [
+        {
+          "stage": "start",
+          "question": "team",
+          "answer": {
+            "kind": "choice",
+            "outcome": "refuse",
+            "choice": null,
+            "value": null,
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "no_features",
+              "score": 0.0,
+              "margin": 0.0,
+              "coverage": 0.0,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "start",
+          "question": "team",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "rule_matched": null,
+      "flow_version": 1,
+      "stages": [
+        {
+          "stage": "start",
+          "status": "completed"
+        },
+        {
+          "stage": "next",
+          "status": "skipped"
+        }
+      ],
+      "review": false
+    }
+  }
+]

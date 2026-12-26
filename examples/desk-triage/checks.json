@@ -1,0 +1,520 @@
+[
+  {
+    "text": "The monitor keeps flickering",
+    "context": {},
+    "expected": {
+      "action": "suggest_equipment",
+      "payload": {
+        "display": "Equipment team"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "is_equipment",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "answer",
+            "choice": "equipment",
+            "value": "equipment",
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "selected",
+              "score": 0.7623694,
+              "margin": 0.6745919,
+              "coverage": 1.0,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "The wireless network keeps dropping",
+    "context": {},
+    "expected": {
+      "action": "suggest_connectivity",
+      "payload": {
+        "display": "Network team"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "is_connectivity",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "answer",
+            "choice": "connectivity",
+            "value": "connectivity",
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "selected",
+              "score": 0.9361884,
+              "margin": 0.8546761,
+              "coverage": 0.9885057,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "The wireless network keeps dropping",
+    "context": {
+      "impact": "shared"
+    },
+    "expected": {
+      "action": "suggest_outage_review",
+      "payload": {
+        "display": "Network team · possible shared outage"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "shared_network",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "answer",
+            "choice": "connectivity",
+            "value": "connectivity",
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "selected",
+              "score": 0.9361884,
+              "margin": 0.8546761,
+              "coverage": 0.9885057,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "My print job is stuck in the queue",
+    "context": {
+      "impact": "shared"
+    },
+    "expected": {
+      "action": "suggest_printing",
+      "payload": {
+        "display": "Print support"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "is_printing",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "answer",
+            "choice": "printing",
+            "value": "printing",
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "selected",
+              "score": 0.9623512,
+              "margin": 0.8759117,
+              "coverage": 0.9722222,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "Do not restart the printer",
+    "context": {},
+    "expected": {
+      "action": "suggest_printing",
+      "payload": {
+        "display": "Print support"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "is_printing",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "answer",
+            "choice": "printing",
+            "value": "printing",
+            "confidence": null,
+            "review": true,
+            "receipt": {
+              "reason": "selected",
+              "score": 0.7657963,
+              "margin": 0.6614484,
+              "coverage": 0.9166667,
+              "reasons": [
+                "opposite_request"
+              ]
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": true
+    }
+  },
+  {
+    "text": "I can't print over Wi-Fi",
+    "context": {},
+    "expected": {
+      "action": "ask_for_details",
+      "payload": {
+        "display": "Ask which device or service needs help"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "mixed",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "clarify",
+            "choice": null,
+            "value": null,
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "too_close",
+              "score": 0.4169846,
+              "margin": 0.049904,
+              "coverage": 0.7083333,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "I need a visitor badge",
+    "context": {},
+    "expected": {
+      "action": "outside_scope",
+      "payload": {
+        "display": "Outside IT support"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "outside",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "refuse",
+            "choice": null,
+            "value": null,
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "trained_none",
+              "score": 0.6280572,
+              "margin": 0.5693088,
+              "coverage": 1.0,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "Cobalt zebras dance at midnight",
+    "context": {},
+    "expected": {
+      "action": "outside_scope",
+      "payload": {
+        "display": "Outside IT support"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "outside",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "refuse",
+            "choice": null,
+            "value": null,
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "weak_match",
+              "score": 0.1883168,
+              "margin": 0.1430968,
+              "coverage": 0.12,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "?!",
+    "context": {},
+    "expected": {
+      "action": "outside_scope",
+      "payload": {
+        "display": "Outside IT support"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "outside",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "refuse",
+            "choice": null,
+            "value": null,
+            "confidence": null,
+            "review": false,
+            "receipt": {
+              "reason": "no_features",
+              "score": 0.0,
+              "margin": 0.0,
+              "coverage": 0.0,
+              "reasons": []
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": false
+    }
+  },
+  {
+    "text": "The wireless printer is offline",
+    "context": {},
+    "expected": {
+      "action": "suggest_printing",
+      "payload": {
+        "display": "Print support"
+      },
+      "mode": "live",
+      "flow_version": 1,
+      "rule_matched": "is_printing",
+      "stages": [
+        {
+          "stage": "intake",
+          "status": "completed"
+        }
+      ],
+      "answers": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "answer": {
+            "kind": "choice",
+            "outcome": "answer",
+            "choice": "printing",
+            "value": "printing",
+            "confidence": null,
+            "review": true,
+            "receipt": {
+              "reason": "selected",
+              "score": 0.6240191,
+              "margin": 0.1783614,
+              "coverage": 0.9866667,
+              "reasons": [
+                "close_scores"
+              ]
+            }
+          }
+        }
+      ],
+      "gates": [
+        {
+          "stage": "intake",
+          "question": "topic",
+          "status": "not_configured",
+          "confidence": null,
+          "min_confidence": null,
+          "fallback_action": null
+        }
+      ],
+      "review": true
+    }
+  }
+]
