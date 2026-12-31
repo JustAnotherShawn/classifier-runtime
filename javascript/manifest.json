@@ -12,13 +12,13 @@
     },
     {
       "name": "README.md",
-      "bytes": 2178,
-      "sha256": "dfc42c8e1a90350ea2cd3982b9a410c516622c369624b208ae8ed56c6d38c0ea"
+      "bytes": 2343,
+      "sha256": "696d42a70c6a31e0ac6a0f98d81ad3c7ec187584ece6bda2006e0117777ea256"
     },
     {
       "name": "check.mjs",
-      "bytes": 1771,
-      "sha256": "2914ba013f3f61b9976751aa2e1db50378de3b39477a4d5dd873910e09063356"
+      "bytes": 1976,
+      "sha256": "aa5984c1e0b82dca06e32572412b624d7d6f7a3e7c0b75cd9fe71e5aac445c69"
     },
     {
       "name": "checks.json",
@@ -27,8 +27,8 @@
     },
     {
       "name": "demo.html",
-      "bytes": 5404,
-      "sha256": "9d45bf0c5cf545d80a4cb317c0a7132d2c6f9f7d4876a3a14326684181338eda"
+      "bytes": 5470,
+      "sha256": "d21e1642c030ac4200f9aa50517c87e386818042c403e4ce7325634caae3da4f"
     },
     {
       "name": "demo.mjs",
@@ -37,8 +37,8 @@
     },
     {
       "name": "jac.mjs",
-      "bytes": 18835,
-      "sha256": "3b387406c59db82810c0b6454edeb5f4a47bbf44a9766a9ad4a4da9c6184817b"
+      "bytes": 19955,
+      "sha256": "690ff006bdc2eaef6e0c8764e4ca2ffe61c5867552aa8059af5bafead3db3b7d"
     },
     {
       "name": "model.json",

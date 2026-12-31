@@ -7,8 +7,8 @@
   "files": [
     {
       "name": "Checks.cs",
-      "bytes": 2609,
-      "sha256": "136300995c187f01a2194fd3bce77484eaf95a0ad40cacd348de0e5dedf05f32"
+      "bytes": 2899,
+      "sha256": "8e9b979d9d7cb99c4fc78852eae4d609b4459fc1f588ebb8d44d5fcfa025e411"
     },
     {
       "name": "Example.csproj",
@@ -17,8 +17,8 @@
     },
     {
       "name": "Jac.cs",
-      "bytes": 28293,
-      "sha256": "8992f50617ccc783bbd33f508c2634ab51aded7c47b8cf7accc629dfae7073e3"
+      "bytes": 30369,
+      "sha256": "9218470fa3fe5b3378b5760d726c1030999dabae3d4479e3342d0cd62ee1e372"
     },
     {
       "name": "LICENSE.txt",
@@ -32,8 +32,8 @@
     },
     {
       "name": "README.md",
-      "bytes": 2139,
-      "sha256": "d8883c4ed97838f4689b897a47966f464207cbea7882bf8f625540e317f67abf"
+      "bytes": 2304,
+      "sha256": "895ae6243e717198ef1bcba07e4ac2f9d29cb7f634d95f77abc9da89a26a3781"
     },
     {
       "name": "checks.json",

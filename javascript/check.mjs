@@ -19,7 +19,9 @@ const load = name => readFile(new URL(name, import.meta.url), "utf8");
 const model = Classifier.parse(await load("model.json"));
 const checks = JSON.parse(await load("checks.json"));
 if (!Array.isArray(checks) || !checks.length) throw new Error("No package checks");
-for (const [index, { text, context, expected }] of checks.entries()) {
+for (const [index, { text, context, expected, expected_nfc }] of checks.entries()) {
+  if (expected_nfc !== undefined && text.normalize("NFC") !== expected_nfc)
+    console.log("Warning: this platform uses different Unicode NFC data. Test recent characters on your target.");
   const result = model.run(text, context);
   for (const key of ["action", "payload", "review", "answers"]) {
     if (!Object.hasOwn(expected, key)) throw new Error("Missing expected field for check " + (index + 1));

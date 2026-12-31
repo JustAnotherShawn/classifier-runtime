@@ -1,6 +1,7 @@
 """Run the package's synthetic examples: python check.py."""
 import json
 import math
+import unicodedata
 from pathlib import Path
 
 from jac import Classifier
@@ -37,6 +38,8 @@ if __name__ == "__main__":
     if not isinstance(checks, list) or not checks:
         raise ValueError("No package checks")
     for index, row in enumerate(checks, 1):
+        if "expected_nfc" in row and unicodedata.normalize("NFC", row["text"]) != row["expected_nfc"]:
+            print("Warning: this platform uses different Unicode NFC data. Test recent characters on your target.")
         result = classifier.run(row["text"], row.get("context", {}))
         if not verify(result, row["expected"]):
             raise ValueError("Check %d did not match" % index)

@@ -1,4 +1,4 @@
-"""JAC portable classifier v1 · Python 3.9+ · standard library only.
+"""JAC portable classifier v1 and v2 · Python 3.9+ · standard library only.
 
 Load a model once with Classifier.load(path). Call run(text, context) to get
 decisions and inert action data. The runtime never executes an action.
@@ -6,12 +6,13 @@ decisions and inert action data. The runtime never executes an action.
 Treat the model as sensitive. Anyone with it may be able to recover words
 and phrases, including names and numbers, from teaching examples.
 Only selected Latin, Greek and Cyrillic capitals are folded. For example,
-Ł and ł remain distinct, as do composed and decomposed accents.
+Ł and ł remain distinct. Only v2 composes message text to Unicode NFC.
 """
 import copy
 import json
 import math
 import re
+import unicodedata
 
 _LIMIT = 9007199254740991
 _REVIEW = {
@@ -82,6 +83,26 @@ def _validate_payload(value, depth=0):
         _require(value is None or type(value) in (bool, str))
 
 
+def _payload_size(value):
+    """Count compact v2 UTF-8 bytes. Call after payload validation."""
+    if isinstance(value, (list, dict)):
+        size = 2 + max(0, len(value) - 1)
+        if isinstance(value, list):
+            return size + sum(_payload_size(x) for x in value)
+        return size + sum(_payload_size(k) + 1 + _payload_size(x) for k, x in value.items())
+    if type(value) is float:
+        if value.is_integer():
+            return len(str(int(value)))
+        # Python switches to scientific notation one order before v2.
+        mantissa, _, exp = repr(value).partition("e")
+        if not exp:
+            return len(mantissa)
+        if int(exp) == -5:
+            return len(mantissa) + (5 if "." in mantissa else 6)
+        return len(mantissa) + 1 + len(str(int(exp)))
+    return len(json.dumps(value, ensure_ascii=False).encode("utf-8"))
+
+
 def _predicate(test, available, budget, depth=0):
     budget[0] += 1
     _require(type(test) is dict and depth <= 16 and budget[0] <= 2048, "invalid predicate")
@@ -107,8 +128,11 @@ def _predicate(test, available, budget, depth=0):
 
 
 def _validate(document):
-    _fields(document, "format review flow models")
-    _require(document["format"] == "jac-classifier/1", "unknown classifier format")
+    _fields(document, "format review flow models", "normalization")
+    _require(document["format"] in ("jac-classifier/1", "jac-classifier/2"), "unknown classifier format")
+    nfc = document["format"] == "jac-classifier/2"
+    _require(document.get("normalization") == "NFC" if nfc else "normalization" not in document,
+             "invalid normalization")
     _require(document["review"] in tuple(_REVIEW), "unknown review policy")
     flow = document["flow"]
     _fields(flow, "version mode stages rules actions default_action")
@@ -119,8 +143,9 @@ def _validate(document):
         name = _name(item["name"])
         _require(name != "shadow_noop" and name not in actions and type(item["payload"]) is dict)
         _validate_payload(item["payload"])
-        payload = json.dumps(item["payload"], ensure_ascii=False, separators=(",", ":"))
-        _require(len(payload.encode("utf-8")) <= 16384, "action payload too large")
+        size = (_payload_size(item["payload"]) if nfc else
+                len(json.dumps(item["payload"], ensure_ascii=False, separators=(",", ":")).encode("utf-8")))
+        _require(size <= 16384, "action payload too large")
         actions[name] = item["payload"]
     _require(_name(flow["default_action"]) in actions)
     available, stage_ids, rule_ids, budget = {}, set(), set(), [0]
@@ -179,14 +204,14 @@ def _validate(document):
         if "opposition" in model:
             for pair in _items(model["opposition"], len(labels), len(labels)):
                 negative, total = _items(pair, 2, 2)
-                _require(_integer(total, 1, 600) and _integer(negative, 0, total),
+                _require(_integer(total, 1, 5100) and _integer(negative, 0, total),
                          "invalid opposition counts")
                 warn.append(5 * negative <= total)
         masks = _items(model.get("stop_mask", [0] * len(labels)), len(labels), len(labels))
         _require(all(_integer(mask, 0, 8388607) for mask in masks), "invalid stop mask")
         index[key] = (tuple(labels), terms, model["floor"], model["margin"],
                       tuple(warn), tuple(map(int, masks)))
-    return copy.deepcopy(flow), index
+    return copy.deepcopy(flow), index, nfc
 
 
 
@@ -279,7 +304,7 @@ def _opposite_request(text):
     return False, weak, stops
 
 
-def _score(model, features, cutoffs, cue):
+def _score(model, features, cutoffs, cue, nfc):
     labels, index, floor, minimum, warn, masks = model
     scores = [0.0] * len(labels)
     norm, matches = 0.0, 0
@@ -315,11 +340,13 @@ def _score(model, features, cutoffs, cue):
     direct, weak, stops = cue
     if choice is not None and (direct or (weak and (not warn or warn[first])) or (stops & ~masks[first])):
         reasons.append("opposite_request")
+    def display(x):
+        return round(x * 1e7) / 1e7 if nfc else round(x, 7)
     return {
         "kind": "choice", "outcome": outcome, "choice": choice, "value": choice,
         "confidence": None, "review": bool(reasons),
-        "receipt": {"reason": why, "score": round(best, 7), "margin": round(gap, 7),
-                    "coverage": round(coverage, 7), "reasons": reasons},
+        "receipt": {"reason": why, "score": display(best), "margin": display(gap),
+                    "coverage": display(coverage), "reasons": reasons},
     }
 
 
@@ -378,7 +405,7 @@ class Classifier:
         try:
             size = len(json.dumps(model, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode())
             _require(size <= _MAX_BYTES, "model too large")
-            self._flow, self._models = _validate(model)
+            self._flow, self._models, self._nfc = _validate(model)
             self._actions = {a["name"]: a["payload"] for a in self._flow["actions"]}
             self._cutoffs = _REVIEW[model["review"]]
         except (UnicodeError, TypeError, OverflowError, RecursionError):
@@ -413,6 +440,8 @@ class Classifier:
             _require(_scalar(value), "invalid context value")
 
         flow = self._flow
+        if self._nfc:
+            text = unicodedata.normalize("NFC", text)
         features = _features(text)
         cue = _opposite_request(text)
         stages, gates, answers, by_id = [], [], [], {}
@@ -424,7 +453,7 @@ class Classifier:
                 continue
             for q in stage["questions"]:
                 key = q["id"]
-                answer = _score(self._models[key], features, self._cutoffs, cue)
+                answer = _score(self._models[key], features, self._cutoffs, cue, self._nfc)
                 by_id[key] = answer
                 answers.append({"stage": stage["id"], "question": key, "answer": answer})
                 gate = _gate(stage["id"], q, answer)

@@ -1,9 +1,9 @@
-// JAC portable classifier v1. .NET 8 or newer. No NuGet dependencies.
+// JAC portable classifier v1 and v2. .NET 8 or newer. No NuGet dependencies.
 // Actions and payloads are returned as data and never executed.
 // Treat models as sensitive. Words and phrases, including names and numbers, can
 // sometimes be recovered from the file. Remove private details before teaching.
 // Only selected Latin, Greek and Cyrillic capitals are folded. Ł and ł remain
-// distinct, as do composed and decomposed accents.
+// distinct. Only v2 composes message text to Unicode NFC.
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -25,6 +25,7 @@ public sealed class Classifier
     readonly Dictionary<string, JsonElement> actions = new(StringComparer.Ordinal);
     readonly Dictionary<string, Model> models = new(StringComparer.Ordinal);
     readonly double[] thresholds;
+    readonly bool nfc;
     readonly record struct Term(double Idf, double[] Weights);
     sealed record Model(string?[] Labels, Dictionary<uint, Term> Index, double Floor, double Margin, bool[]? Warn, int[] Masks);
     sealed record Result(string Outcome, string? Choice, bool Review, object Receipt);
@@ -144,7 +145,20 @@ public sealed class Classifier
             size += c switch { '"' or '\\' or '\b' or '\t' or '\n' or '\f' or '\r' => 1, < ' ' => 5, _ => 0 };
         return size;
     }
-    static int PayloadSize(JsonElement v, int depth = 0)
+    // v2 counts shortest round-trip decimals. Use fixed notation down to
+    // 1e-5, and unpadded exponents below that, like the exporting reader.
+    static int NumberSize(double value)
+    {
+        if (Math.Truncate(value) == value)
+            return ((long)value).ToString(CultureInfo.InvariantCulture).Length;
+        string s = value.ToString("R", CultureInfo.InvariantCulture);
+        int e = s.IndexOf('E');
+        if (e < 0) return s.Length;
+        int exp = int.Parse(s.AsSpan(e + 1), CultureInfo.InvariantCulture);
+        if (exp == -5) return e + (s.Contains('.') ? 5 : 6);
+        return e + 1 + exp.ToString(CultureInfo.InvariantCulture).Length;
+    }
+    int PayloadSize(JsonElement v, int depth = 0)
     {
         Require(depth <= 32, "action payload too deep");
         int size = 2, comma = 0;
@@ -168,7 +182,9 @@ public sealed class Classifier
                 return size;
             case JsonValueKind.String: return Quoted(Str(v));
             case JsonValueKind.Number:
-                Require(Math.Abs(Number(v)) <= MaxInteger, "use text for large action numbers");
+                double value = Number(v);
+                Require(Math.Abs(value) <= MaxInteger, "use text for large action numbers");
+                if (nfc) return NumberSize(value);
                 break;
         }
         return v.GetRawText().Length;
@@ -221,8 +237,15 @@ public sealed class Classifier
 
     Classifier(JsonElement data)
     {
-        Fields(data, "format flow review models");
-        Require(Str(Get(data, "format")) == "jac-classifier/1", "unknown classifier format");
+        Fields(data, "format flow review models", "normalization");
+        var format = Str(Get(data, "format"));
+        Require(format is "jac-classifier/1" or "jac-classifier/2", "unknown classifier format");
+        nfc = format == "jac-classifier/2";
+        var form = Get(data, "normalization");
+        Require(nfc ? form.ValueKind == JsonValueKind.String && form.GetString() == "NFC"
+                    : form.ValueKind == JsonValueKind.Undefined, "invalid normalization");
+        // Some .NET deployments disable Unicode normalization via invariant mode.
+        if (nfc) Require("e\u0301".Normalize(NormalizationForm.FormC) == "\u00e9", "Unicode NFC support required");
         thresholds = Str(Get(data, "review")) switch
         {
             "minimal" => new[] { .34, .12, .35 },
@@ -240,8 +263,9 @@ public sealed class Classifier
             var key = Id(Get(action, "name"));
             var payload = Get(action, "payload");
             Require(key != "shadow_noop" && actions.TryAdd(key, payload));
-            Require(payload.ValueKind == JsonValueKind.Object && PayloadSize(payload) <= 16384,
-                "invalid action payload");
+            Require(payload.ValueKind == JsonValueKind.Object, "invalid action payload");
+            Require(PayloadSize(payload) <= 16384,
+                nfc ? "action payload too large" : "invalid action payload");
         }
         Require(actions.ContainsKey(Id(Get(flow, "default_action"))));
         var stages = new HashSet<string>(StringComparer.Ordinal);
@@ -312,7 +336,7 @@ public sealed class Classifier
                 foreach (var row in Items(counts, labels.Length, labels.Length))
                 {
                     Items(row, 2, 2);
-                    long total = Integer(row[1], 1, 600);
+                    long total = Integer(row[1], 1, 5100);
                     long negative = Integer(row[0], 0, total);
                     warn[position++] = 5 * negative <= total;
                 }
@@ -439,6 +463,8 @@ public sealed class Classifier
         return new Cue(false, weak, stops);
     }
 
+    double Display(double n) => nfc ? Math.Round(n * 1e7, MidpointRounding.ToEven) / 1e7 : Math.Round(n, 7);
+
     Result Score(Model model, KeyValuePair<uint, double>[] features, Cue cue)
     {
         var scores = new double[model.Labels.Length];
@@ -480,8 +506,8 @@ public sealed class Classifier
         }
         return new Result(outcome, choice, reasons.Count > 0, new
         {
-            reason, score = Math.Round(best, 7), margin = Math.Round(gap, 7),
-            coverage = Math.Round(coverage, 7), reasons
+            reason, score = Display(best), margin = Display(gap),
+            coverage = Display(coverage), reasons
         });
     }
 
@@ -506,6 +532,19 @@ public sealed class Classifier
         return facts;
     }
 
+    // .NET can reject U+FFFE even though it is a Unicode scalar. It is an
+    // NFC boundary. Preserve it and normalize adjacent text independently.
+    internal static string Compose(string text)
+    {
+        try
+        {
+            return text.Contains('\ufffe')
+                ? string.Join("\ufffe", text.Split('\ufffe').Select(s => s.Normalize(NormalizationForm.FormC)))
+                : text.Normalize(NormalizationForm.FormC);
+        }
+        catch (ArgumentException) { throw Invalid("invalid input text"); }
+    }
+
     /// <summary>
     /// Evaluate one message. Supply optional context facts as string or numeric values.
     /// The returned JsonElement owns its data and can outlive this classifier.
@@ -514,6 +553,7 @@ public sealed class Classifier
     {
         Require(Text(text, 65536), "invalid input text");
         var facts = Context(context);
+        if (nfc) text = Compose(text);
         var features = Features(text);
         var cue = OppositeRequest(text);
         var results = new Dictionary<string, Result>(StringComparer.Ordinal);

@@ -2,7 +2,7 @@
 
 A customer writes, “I have the receipt. Where is my parcel?” The word *receipt* points to billing, but the customer wants a delivery update. Use cases like this to see whether your classifier follows the request.
 
-In this exercise, you will teach a **one-question Flow** in Just Another Classifier 0.1.12, compare it with a smaller model on fresh messages, and export that model for your own software. The [repository demos](#read-a-real-receipt-from-the-repository-demo) use a different, two-stage Flow. You can run those without an account.
+In this exercise, you will teach a **one-question Flow** in Just Another Classifier, compare it with a smaller model on fresh messages, and export that model for your own software. The [repository demos](#read-a-real-receipt-from-the-repository-demo) use a different, two-stage Flow. You can run those without an account.
 
 ![The practice inbox routes billing to to_billing, delivery to to_delivery, and refusals or clarifications to manual_review. Shadow mode records the intended route.](images/inbox-routing.svg)
 
@@ -116,6 +116,8 @@ A flag asks for a second look. It leaves the answer and action unchanged. Here i
 These numbers illustrate the arithmetic. Use the counts from your run. Review figures cover portable answers only. A refusal is correct for `null`, a clarification is a separate outcome, and a skipped question is excluded from accuracy. Check **Answered after refusal** for messages where the portable model picked a team after the original classifier declined.
 
 To improve a weak result, choose **Edit tests → Add reviewed teaching examples**. Enter **new** messages, select **Suggest labels**, correct each answer as needed and check **I reviewed this label**. These examples train only the portable model. Run the comparison again. Try **Fewer flags** or **More flags** on the same tests, then check your preferred setting on fresh messages.
+
+In JAC for Windows 0.1.16, **Export classifier** accepts up to 5,000 extra examples shared across one question. Earlier versions allow 500. The ordinary **Improve** importer has its own 1,000-row limit. For a larger dataset, see [larger batches and agent-assisted drafts](https://github.com/JustAnotherShawn/classifier-helpers#larger-batches-and-agent-assisted-drafts). Keep your earlier test messages separate when preparing the new examples.
 
 ## 4. Write the package
 

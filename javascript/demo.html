@@ -51,7 +51,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:14px/1.6 ui-monospace,monosp
 <pre id="result"></pre>
 <details><summary>Reading the result</summary>
 <p>A review flag asks for a second look. It does not change the answer or action. The opposite_request flag uses English wording cues. It can miss requests or flag a phrase like “don’t forget” even if the answer is correct.</p>
-<p>Capitalization and accent forms can matter. For example, Ł and ł remain different, as do composed and decomposed accents. Keep spelling and text encoding consistent with your teaching examples.</p>
+<p>Version 2 matches equivalent spellings such as é and e plus a combining accent. Version 1 keeps them separate. Recently added characters can behave differently if this browser uses older Unicode data. Capitalization can still matter, including Ł and ł.</p>
 </details>
 </article>
 </section>
@@ -84,7 +84,7 @@ file.addEventListener("change", async () => {
     button.disabled = false;
     show("Ready to classify.");
   } catch {
-    if (sequence === current) show("Use a valid JAC classifier v1 JSON file up to 32 MiB.", true);
+    if (sequence === current) show("Use a valid JAC classifier v1 or v2 JSON file up to 32 MiB.", true);
   }
 });
 document.querySelector("form").addEventListener("submit", event => {

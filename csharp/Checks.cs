@@ -36,7 +36,11 @@ internal static class Checks
             count++;
             var context = row.TryGetProperty("context", out var facts)
                 ? facts.Deserialize<Dictionary<string, object?>>() : null;
-            var actual = model.Run(row.GetProperty("text").GetString()!, context);
+            var text = row.GetProperty("text").GetString()!;
+            if (row.TryGetProperty("expected_nfc", out var nfc) &&
+                Classifier.Compose(text) != nfc.GetString())
+                Console.WriteLine("Warning: this platform uses different Unicode NFC data. Test recent characters on your target.");
+            var actual = model.Run(text, context);
             var expected = row.GetProperty("expected");
             foreach (var key in new[] { "action", "payload", "answers", "review" })
                 if (!expected.TryGetProperty(key, out _)) throw new InvalidDataException($"Incomplete check {count}.");

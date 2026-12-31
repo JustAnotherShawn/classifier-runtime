@@ -12,13 +12,13 @@
     },
     {
       "name": "README.md",
-      "bytes": 2119,
-      "sha256": "6cb3e582f5fa580fd11e9379f715c23bfcd85d4225303852ffda1ffc7019108b"
+      "bytes": 2284,
+      "sha256": "7cc96c12b88eb966627ccf31df601ba11ccf78fcbefe79ed293fc3f639c0f251"
     },
     {
       "name": "check.py",
-      "bytes": 1711,
-      "sha256": "444b41f1fdafd944227bbc71380da60891279ae3eeeac4bb2f4a7c6a82aa4294"
+      "bytes": 1949,
+      "sha256": "5d85fe8e8577c66fecc4b71a3ae3fa0f526b55975fbff083aad527e5a34158f8"
     },
     {
       "name": "checks.json",
@@ -32,8 +32,8 @@
     },
     {
       "name": "jac.py",
-      "bytes": 19439,
-      "sha256": "487381c18d579d77cdf10b21a73634e77311442f3404f82cb8f8fc127338039a"
+      "bytes": 20804,
+      "sha256": "00fe2af67064868c08c02deae59081cc82c31f4f3ad330456fb62e4befe77a11"
     },
     {
       "name": "model.json",

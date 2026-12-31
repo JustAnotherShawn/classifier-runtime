@@ -49,9 +49,13 @@ In Shadow mode, `action` is `shadow_noop` and `intended_action` shows the propos
 
 ## Compatibility and checks
 
-These runtimes read `jac-classifier/1` from Just Another Classifier 0.1.12. Keep a copy of your original export. Try runtime updates separately and compare them on your own held-out cases before replacing a working version.
+The Python, JavaScript and C# readers accept both `jac-classifier/1` and `jac-classifier/2`. The included examples still use version 1. Version 2 requires `"normalization": "NFC"` and treats equivalent composed and decomposed accents in messages alike. Version 1 preserves the original spelling behavior. Keep the format and normalization fields as exported.
 
-- With Python, Node.js and the .NET 8 SDK installed, run `python tests/smoke.py` to compare the three starters in a temporary folder.
+JAC for Windows 0.1.16 allows up to **5,000 extra examples per exported question**, shared across its answers. These readers accept teaching counts up to 5,100 per answer, including up to 100 from the Flow. The ordinary **Improve** import still takes up to 1,000 rows. The 4 MiB argument limit and model size limits can reduce how many examples fit.
+
+Use the reader bundled with your export or these updated readers. Readers from JAC 0.1.15 and earlier can reject a model with more than 600 examples for one answer. A newer model can still have the same format name. Keep a copy of your original export and compare runtime updates on held-out cases before replacing a working version.
+
+- With Python, Node.js and the .NET 8 SDK installed, run `python tests/smoke.py` to compare all three readers on both formats and check the 5,100-example boundary. The tests use a temporary folder.
 - Run `python tools/build_demo.py --check` to verify that `try.html` embeds the current JavaScript module and sample models. Omit `--check` to rebuild it.
 
 The code and synthetic samples in this repository are [MIT licensed](LICENSE). For game AI trained on match logs, see [Game Brain runtimes](https://github.com/JustAnotherShawn/game-brain-runtime).

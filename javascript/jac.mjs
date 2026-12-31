@@ -1,9 +1,9 @@
-// JAC portable classifier v1. Browser and Node.js ES module. No external dependencies.
+// JAC portable classifier v1 and v2. Browser and Node.js ES module. No external dependencies.
 // Results and action payloads are data. No action is executed by this runtime.
 // Treat models as sensitive. Words and phrases, including names and numbers, can
 // sometimes be recovered from the file. Remove private details before teaching.
 // Only selected Latin, Greek and Cyrillic capitals are folded. Ł and ł remain
-// distinct, as do composed and decomposed accents.
+// distinct. Only v2 composes message text to Unicode NFC.
 const utf8 = new TextEncoder();
 const MAX_BYTES = 32 * 1024 * 1024;
 const REVIEW = new Map([
@@ -39,18 +39,26 @@ function list(v, min, max) {
 function validatePayload(v, depth = 0) {
   requireValue(depth <= 32, "action payload too deep");
   if (Array.isArray(v)) {
-    for (const item of v) validatePayload(item, depth + 1);
+    let size = 2 + Math.max(0, v.length - 1);
+    for (const item of v) size += validatePayload(item, depth + 1);
+    return size;
   } else if (dictionary(v)) {
-    for (const k of Object.keys(v)) {
+    const keys = Object.keys(v);
+    let size = 2 + Math.max(0, keys.length - 1);
+    for (const k of keys) {
       requireValue(!/[\uD800-\uDFFF]/u.test(k));
-      validatePayload(v[k], depth + 1);
+      size += utf8.encode(JSON.stringify(k)).length + 1 + validatePayload(v[k], depth + 1);
     }
+    return size;
   } else if (typeof v === "number") {
     requireValue(Number.isFinite(v) && Math.abs(v) <= Number.MAX_SAFE_INTEGER,
       "use text for large action numbers");
+    // The compact v2 representation uses exponents below 1e-5.
+    return (v !== 0 && Math.abs(v) < 1e-5 ? v.toExponential() : String(v)).length;
   } else {
     requireValue(v === null || typeof v === "boolean" ||
       (typeof v === "string" && !/[\uD800-\uDFFF]/u.test(v)));
+    return utf8.encode(JSON.stringify(v)).length;
   }
 }
 
@@ -75,8 +83,13 @@ function validatePredicate(test, available, budget, depth = 0) {
 }
 
 function validate(model) {
-  fields(model, ["format", "review", "flow", "models"]);
-  requireValue(model.format === "jac-classifier/1", "unknown classifier format");
+  fields(model, ["format", "review", "flow", "models"], ["normalization"]);
+  const nfc = model.format === "jac-classifier/2";
+  requireValue(nfc || model.format === "jac-classifier/1", "unknown classifier format");
+  requireValue(nfc ? owns(model, "normalization") && model.normalization === "NFC" : !owns(model, "normalization"),
+    "invalid normalization");
+  if (nfc) requireValue(typeof "".normalize === "function" && "e\u0301".normalize("NFC") === "\u00e9",
+    "Unicode NFC support required");
   requireValue(REVIEW.has(model.review), "unknown review policy");
   const { flow, models } = model;
   fields(flow, ["version", "mode", "stages", "rules", "actions", "default_action"]);
@@ -88,9 +101,9 @@ function validate(model) {
     fields(a, ["name", "payload"]);
     const id = identifier(a.name);
     requireValue(!actions.has(id) && id !== "shadow_noop" && dictionary(a.payload));
-    validatePayload(a.payload);
+    const size = validatePayload(a.payload);
     const payload = JSON.stringify(a.payload);
-    requireValue(utf8.encode(payload).length <= 16384, "action payload too large");
+    requireValue((nfc ? size : utf8.encode(payload).length) <= 16384, "action payload too large");
     actions.set(id, payload);
   }
   requireValue(actions.has(flow.default_action));
@@ -153,7 +166,7 @@ function validate(model) {
     if (owns(m, "opposition")) {
       for (const pair of list(m.opposition, labels.length, labels.length)) {
         const [negative, total] = list(pair, 2, 2);
-        requireValue(integer(total, 1, 600) && integer(negative, 0, total), "invalid opposition counts");
+        requireValue(integer(total, 1, 5100) && integer(negative, 0, total), "invalid opposition counts");
         warn.push(5 * negative <= total);
       }
     }
@@ -162,7 +175,7 @@ function validate(model) {
     for (const mask of masks) requireValue(integer(mask, 0, 8388607), "invalid stop mask");
     index.set(id, { labels: labels.slice(), terms, floor: m.floor, margin: m.margin, warn, masks });
   }
-  return { flow: JSON.parse(JSON.stringify(flow)), index, actions };
+  return { flow: JSON.parse(JSON.stringify(flow)), index, actions, nfc };
 }
 
 
@@ -253,7 +266,12 @@ function oppositeRequest(text) {
   return { direct: false, weak, stops };
 }
 
-function score(model, features, cutoffs, cue) {
+function displayV2(value) {
+  const scaled = value * 1e7, lo = Math.floor(scaled), part = scaled - lo;
+  return (part < 0.5 || (part === 0.5 && lo % 2 === 0) ? lo : lo + 1) / 1e7;
+}
+
+function score(model, features, cutoffs, cue, nfc) {
   const { labels, terms, floor, margin, warn } = model;
   const scores = Array(labels.length).fill(0);
   let norm = 0, matches = 0;
@@ -282,7 +300,7 @@ function score(model, features, cutoffs, cue) {
   if (choice !== null && (cue.direct || (cue.weak && (!warn.length || warn[first])) ||
       (cue.stops & ~model.masks[first]) !== 0))
     reasons.push("opposite_request");
-  const show = x => Number(x.toFixed(7));
+  const show = nfc ? displayV2 : x => Number(x.toFixed(7));
   return {
     kind: "choice", outcome, choice, value: choice, confidence: null, review: reasons.length > 0,
     receipt: { reason, score: show(best), margin: show(gap), coverage: show(coverage), reasons }
@@ -341,15 +359,17 @@ export class Classifier {
   #index;
   #actions;
   #cutoffs;
+  #nfc;
 
   constructor(model) {
-    const { flow, index, actions } = validate(model);
+    const { flow, index, actions, nfc } = validate(model);
     const serialized = JSON.stringify(model);
     requireValue(serialized.length <= MAX_BYTES && utf8.encode(serialized).length <= MAX_BYTES, "model too large");
     this.#flow = flow;
     this.#index = index;
     this.#actions = actions;
     this.#cutoffs = REVIEW.get(model.review);
+    this.#nfc = nfc;
   }
 
   static parse(source) {
@@ -372,6 +392,7 @@ export class Classifier {
       identifier(key);
       requireValue(scalar(value), "invalid context value");
     }
+    if (this.#nfc) text = text.normalize("NFC");
     const flow = this.#flow, vector = features(text), cue = oppositeRequest(text);
     const answers = [], gates = [], stages = [], byId = new Map();
     let action = null, ruleMatched = null, review = false;
@@ -382,7 +403,7 @@ export class Classifier {
       }
       // Gates choose a fallback only after the entire current stage has answered.
       for (const q of stage.questions) {
-        const answer = score(this.#index.get(q.id), vector, this.#cutoffs, cue);
+        const answer = score(this.#index.get(q.id), vector, this.#cutoffs, cue, this.#nfc);
         byId.set(q.id, answer);
         answers.push({ stage: stage.id, question: q.id, answer });
         review ||= answer.review;
